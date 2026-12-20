@@ -21,6 +21,8 @@ def return_file_type(p:str):
         if p.endswith(type):
             return type
     return None
+
+#Feture 1
 def upload():
     path = input("Enter path of the file: ")
     name = input("Enter name of the file: ")
@@ -40,6 +42,8 @@ def upload():
     conn.commit()
 
     print("\nUploaded " + name + " to MyDrive!")
+
+#Feature 3
 def display_all():
     sql = "SELECT name FROM drivedata ORDER BY type"
     cursor.execute(sql)
@@ -47,6 +51,25 @@ def display_all():
     print("\nName")
     for row in rows:
         print(row[0])
+
+#Feature 4
+def display_one_type():
+    ext = input("Enter extention (eg - .py, .pdf): ")
+    sql = "SELECT name FROM drivedata WHERE type = %s"
+    cursor.execute(sql, (ext,))
+    rows = cursor.fetchall()
+    print("\nFiles with extention [" + ext + "]:")
+    for row in rows:
+        print(row[0])
+
+#Feature 5
+def display_count():
+    sql = "SELECT type, COUNT(id) FROM drivedata GROUP BY type ORDER BY type"
+    cursor.execute(sql)
+    rows = cursor.fetchall()
+    print("\nType\tCount")
+    for row in rows:
+        print(row[0] + "\t" + str(row[1]))
 
 while choice != 7:
     sql = ""
@@ -67,9 +90,9 @@ while choice != 7:
         case 3:
             display_all()
         case 4:
-            print("Display all type")
+            display_one_type()
         case 5:
-            print("Display total")
+            display_count()
         case 6:
             print("Delete")
         case 7:
