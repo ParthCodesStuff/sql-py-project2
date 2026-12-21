@@ -15,12 +15,21 @@ sql = ""
 choice = 0
 cursor = conn.cursor()
 
+#Tools
 def return_file_type(p:str):
-    types = [".py",".java",".c",".jpg",".png",".md",".txt",".pptx",".docx",".pdf"]
+    types = [".py",".java",".c",".html",".jpg",".png",".md",".txt",".pptx",".docx",".pdf"]
     for type in types:
         if p.endswith(type):
             return type
     return None
+
+def check_existence(name:str):
+    sql = "SELECT name FROM drivedata WHERE name = %s"
+    cursor.execute(sql,(name,))
+    check = cursor.fetchone()
+
+    if check == None: return False
+    else: return True
 
 #Feture 1
 def upload():
@@ -43,6 +52,21 @@ def upload():
 
     print("\nUploaded " + name + " to MyDrive!")
 
+#Feature 2
+def download():
+    name = input("\nEnter name of file (eg - test.java): ")
+    if(not check_existence(name)):
+        print(name + " does not exist!")
+        return
+
+    sql = "SELECT data FROM drivedata WHERE name = %s"
+    cursor.execute(sql, (name,))
+    data = cursor.fetchone()
+
+    with open(name, "wb") as f:
+        f.write(data[0])
+    print("Downloaded " + name + " to your computer!")
+
 #Feature 3
 def display_all():
     sql = "SELECT name FROM drivedata ORDER BY type"
@@ -54,11 +78,11 @@ def display_all():
 
 #Feature 4
 def display_one_type():
-    ext = input("Enter extention (eg - .py, .pdf): ")
+    ext = input("\nEnter extention (eg - .py, .pdf): ")
     sql = "SELECT name FROM drivedata WHERE type = %s"
     cursor.execute(sql, (ext,))
     rows = cursor.fetchall()
-    print("\nFiles with extention [" + ext + "]:")
+    print("Files with extention [" + ext + "]:")
     for row in rows:
         print(row[0])
 
@@ -70,6 +94,23 @@ def display_count():
     print("\nType\tCount")
     for row in rows:
         print(row[0] + "\t" + str(row[1]))
+
+#Feature 6
+def delete():
+    name = input("\nEnter name of file (eg - test.java): ")
+    if(not check_existence(name)):
+        print(name + " does not exist!")
+        return
+    
+    yn = input("Confirm deletion of " + name + " (y/n): ")
+    if yn.lower() != 'y':
+        print("Deletion cancelled!")
+        return
+
+    sql = "DELETE FROM drivedata WHERE name = %s"
+    cursor.execute(sql, (name,))
+    conn.commit()
+    print("Deleted " + name + " forever!")
 
 while choice != 7:
     sql = ""
@@ -86,7 +127,7 @@ while choice != 7:
         case 1:
             upload()
         case 2:
-            print("Download")
+            download()
         case 3:
             display_all()
         case 4:
@@ -94,7 +135,7 @@ while choice != 7:
         case 5:
             display_count()
         case 6:
-            print("Delete")
+            delete()
         case 7:
             print("\nExiting MyDrive...")
         case _:
